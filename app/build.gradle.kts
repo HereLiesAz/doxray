@@ -57,6 +57,15 @@ val verMajor = versionProps.getProperty("versionMajor", "1")
 val verMinor = versionProps.getProperty("versionMinor", "0")
 val verPatch = versionProps.getProperty("versionPatch", "0")
 val currentVersionName = "$verMajor.$verMinor.$verPatch"
+// Published APKs must advertise the same identity as their GitHub asset.
+val publishedVersion = providers.gradleProperty("publishedVersionName").orNull
+val publishedBuild = publishedVersion?.let { name ->
+    require(Regex("[0-9]+(?:\\.[0-9]+){3}").matches(name)) { "Expected a four-part published version" }
+    name.substringAfterLast('.').toInt().also { build ->
+        require(build in 1..2100000000 && build.toString() == providers.gradleProperty("versionBuild").orNull)
+    }
+}
+
 android {
     namespace = "com.hereliesaz.doxray"
     compileSdk = 37
@@ -65,8 +74,9 @@ android {
         applicationId = "com.hereliesaz.doxray"
         minSdk = 28
         targetSdk = 37
-        versionCode = currentVersionCode
-        versionName = currentVersionName
+        versionCode = publishedBuild ?: currentVersionCode
+        versionName = publishedVersion ?: currentVersionName
+        buildConfigField("boolean", "PUBLISHED_GITHUB_BUILD", (publishedVersion != null && providers.environmentVariable("GITHUB_EVENT_NAME").orNull == "push").toString())
 
         buildConfigField("String", "SERPAPI_KEY", "\"${secret("SERPAPI_KEY")}\"")
         buildConfigField("String", "FACESEEK_KEY", "\"${secret("FACESEEK_KEY")}\"")
@@ -123,6 +133,7 @@ android {
 }
 
 dependencies {
+    implementation("com.github.HereLiesAz.AzNavRail:aznavrail-updates-compat:7052fedf07d3235b74c4848ab5284031393c6d5b")
     implementation("androidx.core:core-ktx:1.18.0")
 
     // Coroutines & Lifecycle
