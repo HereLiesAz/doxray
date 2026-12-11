@@ -19,6 +19,11 @@ fun prop(key: String): String? =
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // Only the standalone updater resolves from this published Maven repository.
+        exclusiveContent {
+            forRepository { maven("https://raw.githubusercontent.com/HereLiesAz/AzNavRail/update-maven/") }
+            filter { includeModule("com.github.HereLiesAz.AzNavRail", "aznavrail-updates-compat") }
+        }
         google()
         mavenCentral()
         maven { url = uri("https://jitpack.io") }

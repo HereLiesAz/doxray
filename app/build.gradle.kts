@@ -123,6 +123,7 @@ android {
 }
 
 dependencies {
+    implementation("com.github.HereLiesAz.AzNavRail:aznavrail-updates-compat:12.5")
     implementation("androidx.core:core-ktx:1.18.0")
 
     // Coroutines & Lifecycle

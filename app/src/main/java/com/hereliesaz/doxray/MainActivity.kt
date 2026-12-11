@@ -1,5 +1,7 @@
 package com.hereliesaz.doxray
 
+import com.hereliesaz.aznavrail.updates.AzUpdateChecker
+
 import android.Manifest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -44,6 +46,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Check the installed channel asynchronously; no GitHub fallback for Play installs.
+        AzUpdateChecker.check(this, "HereLiesAz/doxray")
         permissionLauncher.launch(requiredPermissions)
         setContent {
             MaterialTheme {
